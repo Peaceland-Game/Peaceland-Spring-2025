@@ -30,6 +30,7 @@ public class SneakManager : MinigameBehavior
     private List<SneakSentry> sentryList = new List<SneakSentry>(); // List of active Sentries
     [SerializeField]
     private float loseDistance;     // Distance from camera to remove old objects
+    private float resetCounter = 0; //Number of resets, used to determine when to show skip button
 
     // UI fields
     [SerializeField]
@@ -44,6 +45,8 @@ public class SneakManager : MinigameBehavior
     private GameObject hideButton;      // Reference to the Hide Button
     [SerializeField]
     private GameObject sprintButton;    // Reference to the Sprint Button
+    [SerializeField]
+    private GameObject skipButton;      // Reference to the Skip Button
     [SerializeField]
     private GameObject ctrlText;        // Reference to the controls text that explains PC controls
 
@@ -112,6 +115,15 @@ public class SneakManager : MinigameBehavior
             if (!IsObjectVisible(player)
                 || player.IsCaught)
             {
+                resetCounter++;
+                if (resetCounter < 3)
+                {
+                    skipButton.SetActive(false);
+                }
+                else
+                {
+                    skipButton.SetActive(true);
+                }
                 DisplayGameOver();
             }
             // The player wins after reaching the goal tile
@@ -247,6 +259,18 @@ public class SneakManager : MinigameBehavior
         sneakUI.SetActive(true);
         gameStartScreen.SetActive(false);
         Time.timeScale = 1f;
+    }
+
+    /// <summary>
+    /// Sends the player back to the game start screen from the game over screen, in case they accidentally clicked through the instructions too fast the first time
+    /// </summary>
+    public void ReturnToInstructions()
+    {
+        ResetSneakGame();
+        isRunning = false;
+        sneakUI.SetActive(false);
+        gameStartScreen.SetActive(true);
+        Time.timeScale = 0f;
     }
 
     public void loadNextLevel()
